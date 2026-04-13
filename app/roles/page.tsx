@@ -9,6 +9,8 @@ export default async function RolesPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-4 py-10">
       <header className="mb-8 flex items-start justify-between gap-4">
@@ -32,13 +34,21 @@ export default async function RolesPage() {
         ))}
       </div>
 
-      <div className="mt-6 text-center">
+      <div className="mt-6 flex flex-col items-center gap-2 text-center">
         <a
           href="/history"
           className="text-sm text-neutral-600 underline-offset-2 hover:underline"
         >
           Ver historial de tests →
         </a>
+        {isAdmin && (
+          <a
+            href="/admin"
+            className="text-sm font-medium text-neutral-900 underline-offset-2 hover:underline"
+          >
+            Panel admin · ver todos los tests →
+          </a>
+        )}
       </div>
     </main>
   );
