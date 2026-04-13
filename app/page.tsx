@@ -4,11 +4,11 @@ export default function Page() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-4 py-12">
       <div className="mb-10 text-center">
-        <h1 className="mb-2 text-3xl font-semibold tracking-tight text-neutral-900">
-          DISC Multirrol
+        <h1 className="mb-2 text-3xl font-semibold leading-tight tracking-tight text-neutral-900">
+          TEST DISC
         </h1>
         <p className="text-base text-neutral-600">
-          Descubre tu perfil DISC adaptado al rol que elijas.
+          para los inquietos de PNL, que todo lo quieren probar.
         </p>
       </div>
       <div className="rounded-2xl bg-white p-6 shadow-sm">
