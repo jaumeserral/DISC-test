@@ -15,6 +15,9 @@ interface Props {
   questions: Question[];
 }
 
+// Breve delay para que el usuario vea su selección antes de avanzar
+const ADVANCE_DELAY_MS = 220;
+
 export default function TestClient({ role, questions }: Props) {
   const router = useRouter();
   const seedRef = useRef<number>(Math.floor(Math.random() * 1_000_000_007) + 1);
@@ -22,6 +25,7 @@ export default function TestClient({ role, questions }: Props) {
   const [answers, setAnswers] = useState<(Axis | null)[]>(() =>
     new Array(questions.length).fill(null)
   );
+  const [locked, setLocked] = useState(false);
 
   const shuffledOptions = useMemo(() => {
     return questions.map((q, i) => shuffle(q.options, seedRef.current + i * 7919));
@@ -32,26 +36,8 @@ export default function TestClient({ role, questions }: Props) {
   const opts = shuffledOptions[current];
   const selected = answers[current];
   const isLast = current === total - 1;
-  const canNext = selected !== null;
 
-  function onSelect(axis: Axis) {
-    setAnswers((prev) => {
-      const next = prev.slice();
-      next[current] = axis;
-      return next;
-    });
-  }
-
-  function onNext() {
-    if (!canNext) return;
-    if (!isLast) {
-      setCurrent((c) => c + 1);
-      return;
-    }
-    // Finish
-    const full = answers.slice();
-    full[current] = selected as Axis;
-    const finalAnswers = full as Axis[];
+  function finish(finalAnswers: Axis[]) {
     const scores = computeScores(finalAnswers);
     const top = topProfile(scores);
     try {
@@ -65,7 +51,26 @@ export default function TestClient({ role, questions }: Props) {
     router.push(`/result/${role}`);
   }
 
+  function onSelect(axis: Axis) {
+    if (locked) return;
+    setLocked(true);
+
+    const nextAnswers = answers.slice();
+    nextAnswers[current] = axis;
+    setAnswers(nextAnswers);
+
+    window.setTimeout(() => {
+      if (isLast) {
+        finish(nextAnswers as Axis[]);
+      } else {
+        setCurrent((c) => c + 1);
+        setLocked(false);
+      }
+    }, ADVANCE_DELAY_MS);
+  }
+
   function onPrev() {
+    if (locked) return;
     if (current > 0) setCurrent((c) => c - 1);
   }
 
@@ -91,23 +96,16 @@ export default function TestClient({ role, questions }: Props) {
         />
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+      <div className="mt-auto flex items-center justify-start gap-3 pt-4">
         <button
           type="button"
           onClick={onPrev}
-          disabled={current === 0}
-          className="rounded-xl border border-neutral-200 bg-white px-5 py-3 text-base font-medium text-neutral-700 transition hover:border-neutral-400 disabled:opacity-40"
+          disabled={current === 0 || locked}
+          className="rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-medium text-neutral-700 transition hover:border-neutral-400 disabled:opacity-40"
         >
-          Anterior
+          ← Anterior
         </button>
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={!canNext}
-          className="flex-1 rounded-xl bg-neutral-900 px-5 py-3 text-base font-medium text-white transition hover:bg-neutral-800 disabled:opacity-40"
-        >
-          {isLast ? "Ver resultado" : "Siguiente"}
-        </button>
+        <p className="ml-auto text-xs text-neutral-500">Toca una opción para continuar</p>
       </div>
     </main>
   );

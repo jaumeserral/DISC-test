@@ -31,6 +31,15 @@ export default async function RolesPage() {
           />
         ))}
       </div>
+
+      <div className="mt-6 text-center">
+        <a
+          href="/history"
+          className="text-sm text-neutral-600 underline-offset-2 hover:underline"
+        >
+          Ver historial de tests →
+        </a>
+      </div>
     </main>
   );
 }
